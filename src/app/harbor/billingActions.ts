@@ -55,9 +55,21 @@ export async function updateBillingEmail(_prev: Result, formData: FormData): Pro
  * Once it's paid, Paddle creates a yearly subscription and invoices each
  * renewal automatically. Payment is picked up by the webhook.
  */
-export async function sendPaddleInvoice(clinicId: string): Promise<Result> {
+const invoiceAddressSchema = z.object({
+  clinicId: clinicIdSchema,
+  firstLine: z.string().trim().min(1).max(200),
+  city: z.string().trim().min(1).max(100),
+  region: z.string().trim().min(1).max(100),
+  postalCode: z.string().trim().min(1).max(30),
+});
+
+export async function sendPaddleInvoice(_prev: Result, formData: FormData): Promise<Result> {
   const { user } = await requirePlatformAdmin();
-  if (!clinicIdSchema.safeParse(clinicId).success) return { error: "Invalid clinic" };
+  const parsed = invoiceAddressSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) {
+    return { error: "Paddle invoices need the clinic's full address: street, city, region and postal code (GhanaPost digital address)." };
+  }
+  const { clinicId, ...address } = parsed.data;
   if (!isPaddleConfigured()) return { error: "Paddle isn't configured (PADDLE_API_KEY / PADDLE_PRICE_ID)." };
 
   const supabase = createServiceRoleClient();
@@ -82,11 +94,12 @@ export async function sendPaddleInvoice(clinicId: string): Promise<Result> {
         (await paddle.customers.create({ email: clinic.billing_email, name: clinic.name })).id;
     }
 
-    let addressId = clinic.paddle_address_id;
-    if (!addressId) {
-      // Country drives Paddle's tax calculation (Ghana VAT/NHIL/GETFund).
-      addressId = (await paddle.addresses.create(customerId, { countryCode: "GH" })).id;
-    }
+    // Invoices are legal documents: Paddle requires a full address on
+    // manually-collected transactions. Country drives the Ghana tax calculation.
+    const addressBody = { countryCode: "GH" as const, ...address };
+    const addressId = clinic.paddle_address_id
+      ? (await paddle.addresses.update(customerId, clinic.paddle_address_id, addressBody)).id
+      : (await paddle.addresses.create(customerId, addressBody)).id;
 
     const { error: saveError } = await supabase
       .from("clinics")

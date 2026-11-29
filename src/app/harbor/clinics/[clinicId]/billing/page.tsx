@@ -8,7 +8,7 @@ import { getBillingState } from "@/lib/billing";
 import { PaymentHistory } from "@/components/PaymentHistory";
 import { isPaddleConfigured } from "@/lib/paddle";
 import { BillingStatusBadge } from "@/components/BillingStatusBadge";
-import { BillingEmailForm, RecordPaymentForm, SendInvoiceButton } from "./BillingAdminForms";
+import { BillingEmailForm, RecordPaymentForm, SendInvoiceForm } from "./BillingAdminForms";
 
 const NAV_ITEMS: NavItem[] = [{ href: "/harbor", label: "Clinics", icon: "clinics" }];
 
@@ -65,7 +65,7 @@ export default async function ClinicBillingAdminPage({ params }: { params: Promi
         <section className="space-y-3">
           <h2 className="text-sm font-semibold text-slate-700">Invoice through Paddle (card or bank transfer, VAT handled by Paddle)</h2>
           <BillingEmailForm clinicId={clinic.id} billingEmail={clinic.billing_email} />
-          <SendInvoiceButton clinicId={clinic.id} disabledReason={invoiceDisabledReason} />
+          <SendInvoiceForm clinicId={clinic.id} disabledReason={invoiceDisabledReason} />
         </section>
 
         <section className="space-y-3">

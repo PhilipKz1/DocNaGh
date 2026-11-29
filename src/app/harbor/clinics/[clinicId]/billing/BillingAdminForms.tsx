@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { useFormState, useFormStatus } from "react-dom";
 import { recordManualPayment, sendPaddleInvoice, updateBillingEmail } from "@/app/harbor/billingActions";
 
@@ -42,26 +41,39 @@ export function BillingEmailForm({ clinicId, billingEmail }: { clinicId: string;
   );
 }
 
-export function SendInvoiceButton({ clinicId, disabledReason }: { clinicId: string; disabledReason: string | null }) {
-  const [pending, setPending] = useState(false);
-  const [state, setState] = useState<Result>(initial);
+export function SendInvoiceForm({ clinicId, disabledReason }: { clinicId: string; disabledReason: string | null }) {
+  const [state, action] = useFormState(sendPaddleInvoice, initial);
   return (
-    <div className="space-y-2">
-      <button
-        type="button"
-        disabled={pending || disabledReason !== null}
-        className={buttonClass}
-        onClick={async () => {
-          setPending(true);
-          setState(await sendPaddleInvoice(clinicId));
-          setPending(false);
-        }}
-      >
-        {pending ? "Sending…" : "Send yearly invoice (Paddle)"}
-      </button>
-      {disabledReason && <p className="text-xs text-slate-500">{disabledReason}</p>}
-      <Feedback state={state} />
-    </div>
+    <form action={action} className="grid max-w-md grid-cols-2 gap-3">
+      <input type="hidden" name="clinicId" value={clinicId} />
+      <p className="col-span-2 text-xs text-slate-500">
+        Invoice address (required by Paddle). Postal code = the clinic&apos;s GhanaPost digital address, e.g. GA-123-4567.
+      </p>
+      <div className="col-span-2 space-y-1">
+        <label htmlFor="firstLine" className="text-sm font-medium">Street address</label>
+        <input id="firstLine" name="firstLine" required maxLength={200} className={inputClass} />
+      </div>
+      <div className="space-y-1">
+        <label htmlFor="city" className="text-sm font-medium">City</label>
+        <input id="city" name="city" required maxLength={100} className={inputClass} />
+      </div>
+      <div className="space-y-1">
+        <label htmlFor="region" className="text-sm font-medium">Region</label>
+        <input id="region" name="region" required maxLength={100} placeholder="Greater Accra" className={inputClass} />
+      </div>
+      <div className="col-span-2 space-y-1">
+        <label htmlFor="postalCode" className="text-sm font-medium">Postal code / GhanaPost address</label>
+        <input id="postalCode" name="postalCode" required maxLength={30} className={inputClass} />
+      </div>
+      <div className="col-span-2 space-y-2">
+        {disabledReason ? (
+          <p className="text-xs text-slate-500">{disabledReason}</p>
+        ) : (
+          <Submit label="Send yearly invoice (Paddle)" pendingLabel="Sending…" />
+        )}
+        <Feedback state={state} />
+      </div>
+    </form>
   );
 }
 
