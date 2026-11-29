@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { requireProvider } from "@/lib/adminAuth";
 import { AppShell, type NavItem } from "@/components/AppShell";
+import { providerNavItems } from "@/lib/providerNav";
 import { OnboardingTip } from "./OnboardingTip";
+import { BillingBanner } from "@/components/BillingBanner";
+import { getClinicBillingState } from "@/lib/clinicBilling";
 import { InfoTooltip } from "@/components/InfoTooltip";
 
 /**
@@ -50,6 +53,7 @@ export default async function DashboardPage({
 }) {
   const { status: statusFilter, q } = await searchParams;
   const { supabase, provider } = await requireProvider();
+  const billing = await getClinicBillingState(supabase, provider.clinic_id);
   const { data: requests } = await supabase
     .from("requests")
     .select(
@@ -83,13 +87,7 @@ export default async function DashboardPage({
     { key: "pending", label: "Waiting for patient", count: counts.pending },
   ];
 
-  const navItems: NavItem[] = [
-    { href: "/dashboard", label: "Overview", icon: "grid" },
-    ...(provider.role === "admin"
-      ? [{ href: "/dashboard/team", label: "Team", icon: "team" as const }]
-      : []),
-    { href: "/account", label: "Account", icon: "account" },
-  ];
+  const navItems: NavItem[] = providerNavItems(provider.role);
 
   const firstName = provider.full_name.split(" ")[0];
 
@@ -118,6 +116,8 @@ export default async function DashboardPage({
             + New request
           </Link>
         </div>
+
+        {billing && <BillingBanner state={billing} isAdmin={provider.role === "admin"} />}
 
         <OnboardingTip />
 

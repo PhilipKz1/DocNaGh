@@ -11,11 +11,23 @@ export type Database = {
           id: string;
           name: string;
           created_at: string;
+          trial_ends_at: string;
+          paid_until: string | null;
+          billing_email: string | null;
+          paddle_customer_id: string | null;
+          paddle_address_id: string | null;
+          paddle_subscription_id: string | null;
         };
         Insert: {
           id?: string;
           name: string;
           created_at?: string;
+          trial_ends_at?: string;
+          paid_until?: string | null;
+          billing_email?: string | null;
+          paddle_customer_id?: string | null;
+          paddle_address_id?: string | null;
+          paddle_subscription_id?: string | null;
         };
         Update: Partial<Database["public"]["Tables"]["clinics"]["Insert"]>;
         Relationships: [];
@@ -270,6 +282,48 @@ export type Database = {
           },
         ];
       };
+      payments: {
+        Row: {
+          id: string;
+          clinic_id: string;
+          method: "paddle" | "momo" | "bank_transfer" | "other";
+          amount_minor: number;
+          currency: string;
+          reference: string | null;
+          paddle_transaction_id: string | null;
+          period_start: string;
+          period_end: string;
+          recorded_by: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          clinic_id: string;
+          method: "paddle" | "momo" | "bank_transfer" | "other";
+          amount_minor: number;
+          currency: string;
+          reference?: string | null;
+          paddle_transaction_id?: string | null;
+          period_start: string;
+          period_end: string;
+          recorded_by?: string | null;
+          created_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["payments"]["Insert"]>;
+        Relationships: [];
+      };
+      paddle_events: {
+        Row: { id: string; type: string; processed_at: string };
+        Insert: { id: string; type: string; processed_at?: string };
+        Update: Partial<Database["public"]["Tables"]["paddle_events"]["Insert"]>;
+        Relationships: [];
+      };
+      billing_reminders: {
+        Row: { clinic_id: string; period_ends_at: string; days_before: number; sent_at: string };
+        Insert: { clinic_id: string; period_ends_at: string; days_before: number; sent_at?: string };
+        Update: Partial<Database["public"]["Tables"]["billing_reminders"]["Insert"]>;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -279,6 +333,10 @@ export type Database = {
       };
       is_clinic_admin: {
         Args: Record<string, never>;
+        Returns: boolean;
+      };
+      clinic_has_access: {
+        Args: { p_clinic_id: string };
         Returns: boolean;
       };
     };

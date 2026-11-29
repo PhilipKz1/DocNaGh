@@ -1,15 +1,12 @@
 import { requireClinicAdmin } from "@/lib/adminAuth";
 import { getUnderReviewCount } from "@/lib/dashboardCounts";
 import { AppShell, type NavItem } from "@/components/AppShell";
+import { providerNavItems } from "@/lib/providerNav";
 import { InviteProviderForm } from "./InviteProviderForm";
 import { RemoveProviderButton } from "./RemoveProviderButton";
 import { ResendInviteButton } from "./ResendInviteButton";
 
-const NAV_ITEMS: NavItem[] = [
-  { href: "/dashboard", label: "Overview", icon: "grid" },
-  { href: "/dashboard/team", label: "Team", icon: "team" },
-  { href: "/account", label: "Account", icon: "account" },
-];
+const NAV_ITEMS: NavItem[] = providerNavItems("admin");
 
 export default async function TeamPage() {
   const { supabase, provider: admin } = await requireClinicAdmin();

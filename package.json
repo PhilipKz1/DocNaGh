@@ -13,6 +13,7 @@
     "test:e2e": "npm run test:e2e:api && npm run test:e2e:ui"
   },
   "dependencies": {
+    "@paddle/paddle-node-sdk": "^3.12.0",
     "@supabase/ssr": "^0.12.4",
     "@supabase/supabase-js": "^2.112.3",
     "fflate": "^0.8.2",
@@ -20,6 +21,7 @@
     "qrcode.react": "^4.2.0",
     "react": "^18",
     "react-dom": "^18",
+    "server-only": "^0.0.1",
     "zod": "^4.4.3"
   },
   "devDependencies": {

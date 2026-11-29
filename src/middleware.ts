@@ -18,6 +18,10 @@ import { NextResponse, type NextRequest } from "next/server";
  */
 export async function middleware(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+  // Only the invoice payment page may talk to Paddle (Paddle.js + its
+  // checkout iframe); every other page keeps the strict policy.
+  const isPayPage = request.nextUrl.pathname === "/pay";
+  const paddle = isPayPage ? " https://*.paddle.com" : "";
   const csp = [
     "default-src 'self'",
     // unsafe-eval: something in our own bundled JS (most likely inside the
@@ -29,7 +33,7 @@ export async function middleware(request: NextRequest) {
     // already-trusted bundle to do what it already needs to do.
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'unsafe-eval'`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data:",
+    `img-src 'self' data:${paddle}`,
     "font-src 'self'",
     // wss: listed explicitly, not assumed covered by https: - Supabase
     // Realtime (used for live updates on the request detail page) opens a
@@ -37,7 +41,8 @@ export async function middleware(request: NextRequest) {
     // rather than treating https: as also permitting wss:, which crashed
     // the whole page with an uncaught exception the moment that
     // connection was refused.
-    "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+    `connect-src 'self' https://*.supabase.co wss://*.supabase.co${paddle}`,
+    ...(isPayPage ? ["frame-src https://*.paddle.com"] : []),
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

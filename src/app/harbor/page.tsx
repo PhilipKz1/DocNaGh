@@ -5,6 +5,8 @@ import { AppShell, type NavItem } from "@/components/AppShell";
 import { CreateClinicForm } from "./CreateClinicForm";
 import { DeleteClinicButton } from "./DeleteClinicButton";
 import { ResendInviteButton } from "./ResendInviteButton";
+import { getBillingState } from "@/lib/billing";
+import { BillingStatusBadge } from "@/components/BillingStatusBadge";
 
 const NAV_ITEMS: NavItem[] = [{ href: "/harbor", label: "Clinics", icon: "clinics" }];
 
@@ -18,7 +20,7 @@ export default async function AdminPage() {
   const supabase = createServiceRoleClient();
   const { data: clinics } = await supabase
     .from("clinics")
-    .select("id, name, created_at, providers(id)")
+    .select("id, name, created_at, trial_ends_at, paid_until, providers(id)")
     .order("created_at", { ascending: false });
 
   return (
@@ -33,11 +35,18 @@ export default async function AdminPage() {
               <li key={clinic.id} className="px-4 py-3 flex items-center justify-between gap-4">
                 <div>
                   <span className="text-sm font-medium">{clinic.name}</span>
-                  <span className="block text-xs text-slate-500">
+                  <span className="flex items-center gap-2 text-xs text-slate-500">
                     {clinic.providers.length} provider(s)
+                    <BillingStatusBadge status={getBillingState(clinic).status} />
                   </span>
                 </div>
                 <div className="flex items-center gap-4">
+                  <a
+                    href={`/harbor/clinics/${clinic.id}/billing`}
+                    className="rounded text-xs font-medium text-teal-700 underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600 dark:text-teal-400"
+                  >
+                    Billing
+                  </a>
                   <ResendInviteButton clinicId={clinic.id} />
                   <a
                     href={`/api/harbor/clinics/${clinic.id}/export`}

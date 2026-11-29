@@ -43,6 +43,14 @@ export async function createRequest(_prevState: { error: string | null }, formDa
   const supabase = await createClient();
   const provider = await getCurrentProvider(supabase);
 
+  // Checked before any insert so a lapsed clinic doesn't leave an orphan
+  // patient row behind. The requests insert trigger enforces the same rule
+  // at the database level (0011_billing.sql).
+  const { data: hasAccess } = await supabase.rpc("clinic_has_access", { p_clinic_id: provider.clinic_id });
+  if (!hasAccess) {
+    return { error: "Your clinic's subscription has expired, so new requests are paused. Ask your clinic admin to renew on the Billing page." };
+  }
+
   let patientId: string | null = null;
   if (patientPhone) {
     const { data: existing } = await supabase
@@ -84,7 +92,12 @@ export async function createRequest(_prevState: { error: string | null }, formDa
     .select("id, access_token")
     .single();
 
-  if (requestError) return { error: requestError.message };
+  if (requestError) {
+    if (requestError.message.includes("clinic_subscription_inactive")) {
+      return { error: "Your clinic's subscription has expired, so new requests are paused. Ask your clinic admin to renew on the Billing page." };
+    }
+    return { error: requestError.message };
+  }
 
   const { error: docsError } = await supabase.from("request_documents").insert(
     labels.map((label) => ({ request_id: request.id, label }))

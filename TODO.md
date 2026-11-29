@@ -24,6 +24,21 @@
 - [ ] **Fix Vercel env var types.** Several non-secret settings (`DOCUMENT_RETENTION_DAYS`, `SIGNED_URL_TTL_SECONDS`, `SUPABASE_DOCUMENTS_BUCKET`, and especially `NEXT_PUBLIC_SUPABASE_URL`, which is public by design) got marked "Secret" instead of "Config" in Vercel, which made `vercel env pull` unable to retrieve them. Delete and re-add as Config so local env setup doesn't require guessing/reconstructing these values again.
 - [x] Delete the leftover ad-hoc `provider@dropmy.test` test data
 
+## Billing (yearly fee, Paddle invoices; manual fallback)
+
+- [ ] UK: register as a sole trader (HMRC Self Assessment); open Monzo Business for Paddle payouts.
+- [x] Sandbox account created. - [ ] Live: sign up During verification, describe the product clearly (B2B document-exchange SaaS for clinics, no medical advice) - Paddle reviews what you sell.
+- [x] (sandbox) Paddle: create Product "MedSwyft yearly" + a yearly recurring Price in USD → `PADDLE_PRICE_ID`. Create an API key → `PADDLE_API_KEY`, set `PADDLE_ENVIRONMENT`.
+- [x] (sandbox) Default payment link = https://www.medswyft.com/pay (Paddle.js page in `src/app/pay`). Live: also submit medswyft.com under Website approval.
+- [x] (sandbox) Paddle: notification destination `https://www.medswyft.com/api/paddle/webhook`, events: `transaction.completed`, `transaction.past_due`, `transaction.payment_failed`, `subscription.canceled`, `adjustment.created` → `PADDLE_WEBHOOK_SECRET`. Mark all Paddle vars Secret in Vercel.
+- [ ] Repeat the [x] sandbox steps in the live account before launch (new keys/ids; Vercel env vars incl. NEXT_PUBLIC_PADDLE_CLIENT_TOKEN).
+- [ ] Sandbox test: send an invoice from `/harbor` → pay it in the sandbox → clinic shows Active, paid until +1 year.
+- [ ] Confirm with Paddle support that they collect/remit Ghana VAT under Act 1151 (incl. RTVAT) for B2B invoices.
+- [ ] Apply `0011_billing.sql` with the matching deploy (gives every existing clinic a 30-day trial from that day).
+- [ ] Refunds/chargebacks are only logged (`payment_adjusted` audit event + error log) - adjust paid_until by hand if needed.
+- [ ] Payments recorded manually (MoMo etc.) are outside Paddle - Ghana VAT on those is yours. Avoid unless needed.
+- [ ] Data processing agreement template for clinics (Act 843); note the Supabase region.
+
 ## Known gaps (called out in README, not yet built)
 
 - [ ] Resumable/chunked uploads — currently a single signed upload URL per file, fine under the 10MB cap but not truly resumable; revisit with Supabase's TUS endpoint if needed

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { signOut } from "@/app/actions/auth";
 
-type IconName = "grid" | "team" | "account" | "clinics";
+type IconName = "grid" | "team" | "account" | "clinics" | "billing";
 
 const ICONS: Record<IconName, React.ReactNode> = {
   grid: (
@@ -28,6 +28,12 @@ const ICONS: Record<IconName, React.ReactNode> = {
     <svg viewBox="0 0 24 24" fill="none" strokeWidth="2" stroke="currentColor" className="h-5 w-5">
       <circle cx="12" cy="8" r="3.5" />
       <path d="M4.5 20c0-4.1 3.4-7 7.5-7s7.5 2.9 7.5 7" strokeLinecap="round" />
+    </svg>
+  ),
+  billing: (
+    <svg viewBox="0 0 24 24" fill="none" strokeWidth="2" stroke="currentColor" className="h-5 w-5">
+      <rect x="3" y="5.5" width="18" height="13" rx="2" />
+      <path d="M3 10h18M7 15h4" strokeLinecap="round" />
     </svg>
   ),
   clinics: (
