@@ -226,6 +226,18 @@ async function main() {
     check("clinic B sees no documents", docs.length === 0);
     const { data: evs } = await B.client.from("audit_events").select("clinic_id");
     check("clinic B audit log only has its own (or nothing)", evs.every((e) => e.clinic_id === B.clinicId), `${evs.length} rows`);
+    // Billing data is clinic-scoped too.
+    await admin.from("payments").insert({ clinic_id: A.clinicId, method: "other", amount_minor: 1, currency: "usd", reference: "e2e-isolation", period_start: new Date().toISOString(), period_end: new Date().toISOString() });
+    const { data: bPays } = await B.client.from("payments").select("clinic_id");
+    check("clinic B can't see clinic A's payments", bPays.every((p) => p.clinic_id === B.clinicId), `${bPays.length} rows`);
+    const { data: aClinicAsB } = await B.client.from("clinics").select("id").eq("id", A.clinicId);
+    check("clinic B can't read clinic A's clinic/billing row", aClinicAsB.length === 0);
+    const { data: forged } = await B.client.from("payments").insert({ clinic_id: B.clinicId, method: "other", amount_minor: 1, currency: "usd", period_start: new Date().toISOString(), period_end: new Date(Date.now() + 864e8).toISOString() }).select("id");
+    check("a clinic can't record its own payment", !forged || forged.length === 0);
+    await B.client.from("clinics").update({ paid_until: "2099-01-01T00:00:00Z" }).eq("id", B.clinicId);
+    const { data: bRow } = await admin.from("clinics").select("paid_until").eq("id", B.clinicId).single();
+    check("a clinic can't extend its own subscription", bRow.paid_until === null, String(bRow.paid_until));
+    await admin.from("payments").delete().eq("reference", "e2e-isolation");
     const { data: allEvs } = await A.client.from("audit_events").select("clinic_id, event_type");
     check("clinic A can't see platform/other-clinic events", allEvs.every((e) => e.clinic_id === A.clinicId), `${allEvs.length} rows`);
     const r = await get(`/requests/${request.id}`, cookieHeader(B.session));

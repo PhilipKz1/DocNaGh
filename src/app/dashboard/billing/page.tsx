@@ -70,6 +70,11 @@ export default async function BillingPage() {
 
         <section className="space-y-3">
           <h2 className="text-sm font-semibold text-slate-700">How to pay</h2>
+          <p role="note" className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900">
+            <strong>Protect yourself from fraud:</strong> MedSwyft never changes payment or bank details by email,
+            phone or message. Only pay using the details on your Paddle invoice, or the &quot;Pay by card&quot; button
+            on this page. If anyone asks you to pay somewhere else, contact us before paying.
+          </p>
           <div className="space-y-3 rounded-lg border border-slate-200 bg-white p-4 text-sm">
             {openInvoice ? (
               <div className="space-y-2">

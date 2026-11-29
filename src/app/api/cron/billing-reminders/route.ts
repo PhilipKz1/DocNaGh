@@ -68,7 +68,7 @@ export async function GET(request: Request) {
         subject: heading,
         html: renderBrandedEmail({
           heading,
-          bodyHtml: `${body}<p>You can pay your invoice by card or bank transfer - see the Billing page for details.</p>`,
+          bodyHtml: `${body}<p>You can pay your invoice by card or bank transfer - see the Billing page for details.</p><p style="color:#92400e;font-size:13px;"><strong>Fraud warning:</strong> MedSwyft never changes payment or bank details by email. Only pay using the details on your Paddle invoice or the Billing page in the app. If anyone asks you to pay somewhere else, contact us first.</p>`,
           ctaText: "View billing",
           ctaUrl: `${appUrl}/dashboard/billing`,
         }),
