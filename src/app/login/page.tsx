@@ -16,7 +16,19 @@ export default async function LoginPage() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (user) redirect("/dashboard");
+  if (user) {
+    // Send each kind of account to its own home. Only redirect when the
+    // destination will accept this user - otherwise /dashboard (which
+    // requires a clinic membership) bounces back here forever.
+    const { data: isAdmin } = await supabase.rpc("is_platform_admin");
+    if (isAdmin) redirect("/harbor");
+    const { data: provider } = await supabase
+      .from("providers")
+      .select("id")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (provider) redirect("/dashboard");
+  }
 
   return <LoginForm />;
 }

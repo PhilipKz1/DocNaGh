@@ -89,8 +89,13 @@ export default function PrivacyPage() {
                   </tr>
                   <tr>
                     <td className="px-3 py-2">Vercel</td>
-                    <td className="px-3 py-2">Application hosting</td>
-                    <td className="px-3 py-2">Global edge network</td>
+                    <td className="px-3 py-2">Application hosting (servers that process requests; nothing stored)</td>
+                    <td className="px-3 py-2">EU (Dublin, Ireland)</td>
+                  </tr>
+                  <tr>
+                    <td className="px-3 py-2">Paddle</td>
+                    <td className="px-3 py-2">Clinic subscription billing (clinic billing contact only &mdash; never patient data)</td>
+                    <td className="px-3 py-2">UK / EU</td>
                   </tr>
                   <tr>
                     <td className="px-3 py-2">Resend</td>

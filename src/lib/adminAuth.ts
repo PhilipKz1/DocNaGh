@@ -21,7 +21,11 @@ export async function requireProvider() {
     .eq("user_id", user.id)
     .maybeSingle();
 
-  if (!provider) redirect("/login");
+  if (!provider) {
+    // A platform admin has no clinic membership; their home is /harbor.
+    const { data: isAdmin } = await supabase.rpc("is_platform_admin");
+    redirect(isAdmin ? "/harbor" : "/login");
+  }
   return { supabase, provider, user };
 }
 
