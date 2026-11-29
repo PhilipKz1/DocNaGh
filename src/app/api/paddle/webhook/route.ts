@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { EventName, type EventEntity } from "@paddle/paddle-node-sdk";
-import { getPaddle, minorUnits } from "@/lib/paddle";
+import { getPaddle, isFromPaddle, minorUnits } from "@/lib/paddle";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { recordPayment } from "@/lib/billingServer";
 import { nextPaidPeriod } from "@/lib/billing";
@@ -8,6 +8,7 @@ import { logAuditEvent } from "@/lib/audit";
 
 /**
  * Paddle webhook. Security model:
+ *  - Only Paddle's published IP ranges are accepted (src/lib/paddle.ts).
  *  - Every request's Paddle-Signature is verified (HMAC over the raw body,
  *    with replay protection) by the SDK before anything is read from it.
  *  - Events map to a clinic only via the Paddle customer id we stored when
@@ -24,6 +25,10 @@ export async function POST(request: Request) {
   const signature = request.headers.get("paddle-signature");
   if (!secret || !signature) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 400 });
+  }
+
+  if (!(await isFromPaddle(request))) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
   const body = await request.text();

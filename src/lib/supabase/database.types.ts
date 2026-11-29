@@ -335,9 +335,13 @@ export type Database = {
         Args: Record<string, never>;
         Returns: boolean;
       };
-      clinic_has_access: {
-        Args: { p_clinic_id: string };
+      my_clinic_has_access: {
+        Args: Record<string, never>;
         Returns: boolean;
+      };
+      tables_without_rls: {
+        Args: Record<string, never>;
+        Returns: string[];
       };
     };
     Enums: Record<string, never>;

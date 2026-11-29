@@ -46,7 +46,7 @@ export async function createRequest(_prevState: { error: string | null }, formDa
   // Checked before any insert so a lapsed clinic doesn't leave an orphan
   // patient row behind. The requests insert trigger enforces the same rule
   // at the database level (0011_billing.sql).
-  const { data: hasAccess } = await supabase.rpc("clinic_has_access", { p_clinic_id: provider.clinic_id });
+  const { data: hasAccess } = await supabase.rpc("my_clinic_has_access");
   if (!hasAccess) {
     return { error: "Your clinic's subscription has expired, so new requests are paused. Ask your clinic admin to renew on the Billing page." };
   }

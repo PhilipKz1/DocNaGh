@@ -216,6 +216,21 @@ async function main() {
     }
   }
 
+  // ---------------- Leak guards ----------------
+  {
+    const { data: noRls, error: rlsErr } = await admin.rpc("tables_without_rls");
+    check("every public table has row-level security (needs 0012)", !rlsErr && Array.isArray(noRls) && noRls.length === 0, rlsErr?.message ?? JSON.stringify(noRls));
+    const { error: probeErr } = await B.client.rpc("clinic_has_access", { p_clinic_id: A.clinicId });
+    check("a clinic can't ask about another clinic's billing (needs 0012)", Boolean(probeErr), probeErr?.message ?? "call was allowed");
+    const login = await fetch(`${SITE}/login`);
+    const loginCsp = login.headers.get("content-security-policy") ?? "";
+    check("normal pages allow no third-party scripts or frames", loginCsp.includes("script-src") && !loginCsp.includes("paddle") && !loginCsp.includes("frame-src"), loginCsp.slice(0, 80));
+    const pay = await fetch(`${SITE}/pay`);
+    check("only /pay may load Paddle", (pay.headers.get("content-security-policy") ?? "").includes("https://*.paddle.com"));
+    const hook = await fetch(`${SITE}/api/paddle/webhook`, { method: "POST", headers: { "paddle-signature": "ts=1;h1=forged" }, body: "{}" });
+    check("webhook rejects requests not from Paddle", hook.status === 403 || hook.status === 400, `HTTP ${hook.status}`);
+  }
+
   // ---------------- Isolation between clinics ----------------
   {
     const { data: reqs } = await B.client.from("requests").select("id").eq("id", request.id);
